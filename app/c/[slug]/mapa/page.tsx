@@ -6,6 +6,9 @@ import { supabase } from "@/lib/supabase";
 import { buscarUnidadePublica } from "@/lib/public-congregation";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import MapaFiltros, { type EnderecoMapa } from "@/components/maps/MapaFiltros";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import type { LimiteCongregacao } from "@/components/maps/types";
 
 export default async function MapaPublicoPage({
   params,
@@ -15,6 +18,11 @@ export default async function MapaPublicoPage({
   const { slug } = await params;
   const unidade = await buscarUnidadePublica(slug);
   if (!unidade) notFound();
+  const usuario = await getCurrentUser();
+  const podeVerLimites = Boolean(
+    usuario &&
+      (usuario.papel === "superadmin" || usuario.congregacao_id === unidade.id)
+  );
 
   const { data: enderecos } = await supabase
     .from("enderecos")
@@ -33,6 +41,16 @@ export default async function MapaPublicoPage({
       : endereco.territorios,
   })) as EnderecoMapa[];
 
+  const supabaseServidor = await createClient();
+  const { data: limites } = podeVerLimites
+    ? await supabaseServidor
+        .from("limites_congregacoes")
+        .select("id, nome, numero, idioma, cor, atualizado_origem_em, coordenadas")
+        .eq("ativo", true)
+        .order("idioma")
+        .order("nome")
+    : { data: [] };
+
   return (
     <main className="min-h-screen bg-[#F4F5F0] pb-24 text-[#17211C]">
       <header className="sticky top-0 z-20 bg-[#123D2C] px-4 py-3 text-white">
@@ -47,7 +65,11 @@ export default async function MapaPublicoPage({
         </div>
       </header>
       <section className="mx-auto max-w-[820px] px-4 py-3 sm:py-4">
-        <MapaFiltros enderecos={enderecosMapa} limites={[]} podeVerLimites={false} />
+        <MapaFiltros
+          enderecos={enderecosMapa}
+          limites={(limites ?? []) as LimiteCongregacao[]}
+          podeVerLimites={podeVerLimites}
+        />
       </section>
       <MobileBottomNav congregacaoId={String(unidade.id)} variant="green" activeItem="mapa" publicSlug={slug} />
     </main>

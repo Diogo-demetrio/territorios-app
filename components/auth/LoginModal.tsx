@@ -7,9 +7,11 @@ import { useAuth } from "@/components/auth/AuthProvider";
 export default function LoginModal({
   aberto,
   fechar,
+  aoEntrar,
 }: {
   aberto: boolean;
   fechar: () => void;
+  aoEntrar?: () => void | Promise<void>;
 }) {
   const { recarregarUsuario } = useAuth();
 
@@ -37,9 +39,10 @@ export default function LoginModal({
       setEmail("");
       setSenha("");
       fechar();
-    } catch (error: any) {
+      await aoEntrar?.();
+    } catch (error: unknown) {
       alert(
-        error.message ||
+        (error instanceof Error ? error.message : null) ||
           "E-mail ou senha inválidos."
       );
     } finally {

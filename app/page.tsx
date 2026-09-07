@@ -3,9 +3,44 @@ import CongregacaoCard from "@/components/cards/CongregacaoCard";
 import { Search, RefreshCw } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
 import { connection } from "next/server";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { buscarUnidadePublicaPorId } from "@/lib/public-congregation";
 
 export default async function Home() {
   await connection();
+
+  const usuario = await getCurrentUser();
+
+  if (usuario?.papel !== "superadmin") {
+    if (usuario?.congregacao_id) {
+      const unidade = await buscarUnidadePublicaPorId(usuario.congregacao_id);
+
+      if (unidade?.slug_publico) {
+        redirect(`/c/${unidade.slug_publico}`);
+      }
+    }
+
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#F4F5F0] px-4 text-[#17211C]">
+        <section className="w-full max-w-md rounded-[24px] border border-[#DDE2DB] bg-white p-6 text-center shadow-[0_8px_28px_rgba(18,61,44,0.08)]">
+          <h1 className="text-xl font-semibold text-[#123D2C]">
+            Acesso por congregação
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[#6F7872]">
+            Use o link específico fornecido pela sua congregação para acessar os territórios.
+          </p>
+          <Link
+            href="/configuracoes"
+            className="mt-5 inline-flex rounded-xl border border-[#DDE2DB] px-4 py-3 text-sm font-semibold text-[#123D2C] transition hover:bg-[#F4F5F0]"
+          >
+            Acesso administrativo
+          </Link>
+        </section>
+      </main>
+    );
+  }
 
   const { data: congregacoes, error } = await supabase
     .from("v_congregacoes_resumo")

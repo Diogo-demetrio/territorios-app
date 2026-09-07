@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import {
   ArrowLeft,
   Building2,
@@ -20,6 +20,7 @@ import {
 
 import LoginModal from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { supabase } from "@/lib/supabase";
 
 const modulos = [
   {
@@ -98,6 +99,8 @@ const secoes = [
 
 function ConfiguracoesContent() {
   const [loginAberto, setLoginAberto] = useState(false);
+  const [slugVoltar, setSlugVoltar] = useState<string | null>(null);
+  const router = useRouter();
 
   const searchParams = useSearchParams();
   const congregacaoId = searchParams.get("congregacao");
@@ -106,13 +109,38 @@ function ConfiguracoesContent() {
     usuario,
     sair,
     isAdmin,
-    isSuporte,
     carregando,
   } = useAuth();
 
-  const rotaVoltar = congregacaoId
-    ? `/congregacoes/${congregacaoId}`
-    : "/";
+  const congregacaoDoContexto =
+    usuario && usuario.papel !== "superadmin"
+      ? usuario.congregacao_id
+      : congregacaoId;
+
+  useEffect(() => {
+    let ativo = true;
+
+    async function carregarSlug() {
+      if (!congregacaoDoContexto) {
+        return;
+      }
+
+      const { data } = await supabase
+        .from("congregacoes")
+        .select("slug_publico")
+        .eq("id", congregacaoDoContexto)
+        .maybeSingle();
+
+      if (ativo) setSlugVoltar(data?.slug_publico ?? null);
+    }
+
+    void carregarSlug();
+    return () => {
+      ativo = false;
+    };
+  }, [congregacaoDoContexto]);
+
+  const rotaVoltar = slugVoltar ? `/c/${slugVoltar}` : "/";
 
   const modulosVisiveis = modulos.filter((modulo) => {
     if (!usuario) return false;
@@ -125,7 +153,7 @@ function ConfiguracoesContent() {
       return isAdmin;
     }
 
-    return isSuporte;
+    return isAdmin;
   });
 
   return (
@@ -268,6 +296,29 @@ function ConfiguracoesContent() {
       <LoginModal
         aberto={loginAberto}
         fechar={() => setLoginAberto(false)}
+        aoEntrar={async () => {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (!user) return;
+
+          const { data: perfil } = await supabase
+            .from("usuarios_app")
+            .select("papel, congregacao_id")
+            .eq("auth_user_id", user.id)
+            .eq("ativo", true)
+            .maybeSingle();
+
+          if (perfil?.papel === "suporte" && perfil.congregacao_id) {
+            const { data: unidade } = await supabase
+              .from("congregacoes")
+              .select("slug_publico")
+              .eq("id", perfil.congregacao_id)
+              .maybeSingle();
+
+            if (unidade?.slug_publico) {
+              router.replace(`/c/${unidade.slug_publico}`);
+            }
+          }
+        }}
       />
     </main>
   );

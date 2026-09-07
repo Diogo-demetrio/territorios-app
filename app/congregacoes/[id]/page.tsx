@@ -8,6 +8,9 @@ import {
 import { supabase } from "@/lib/supabase";
 import CongregacaoDashboard from "@/components/cards/CongregacaoDashboard";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { buscarUnidadePublicaPorId } from "@/lib/public-congregation";
 
 type TerritorioResumo = {
   id: number;
@@ -28,6 +31,15 @@ export default async function CongregacaoPage({
 }) {
   const { id } = await params;
   const congregacaoId = Number(id);
+  const usuario = await getCurrentUser();
+
+  if (usuario?.papel !== "superadmin") {
+    const unidade = await buscarUnidadePublicaPorId(congregacaoId);
+
+    if (unidade?.slug_publico) {
+      redirect(`/c/${unidade.slug_publico}`);
+    }
+  }
 
   const { data: congregacao, error: erroCongregacao } =
     await supabase
