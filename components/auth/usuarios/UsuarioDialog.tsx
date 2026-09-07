@@ -54,7 +54,7 @@ export default function UsuarioDialog({
   const [telefone, setTelefone] =
     useState("");
   const [papel, setPapel] =
-    useState<"admin" | "suporte">(
+    useState<PapelUsuario>(
       "suporte"
     );
   const [
@@ -79,11 +79,7 @@ export default function UsuarioDialog({
     setEmail(usuario?.email ?? "");
     setTelefone(usuario?.telefone ?? "");
 
-    setPapel(
-      usuario?.papel === "admin"
-        ? "admin"
-        : "suporte"
-    );
+    setPapel(usuario?.papel ?? "suporte");
 
     const congregacaoInicial =
       usuario?.congregacao_id ??
@@ -172,9 +168,9 @@ export default function UsuarioDialog({
        * Cadastro antigo sem auth_user_id:
        * cria a conta real no Supabase Auth.
        */
-      if (
-        !editando ||
-        !possuiAcesso
+    if (
+      !editando ||
+      !possuiAcesso
       ) {
         const dadosCriacao: DadosCriarUsuario =
           {
@@ -186,7 +182,7 @@ export default function UsuarioDialog({
               dadosValidados.emailLimpo,
             telefone:
               telefone.trim() || null,
-            papel,
+            papel: papel === "superadmin" ? "admin" : papel,
             congregacaoId:
               dadosValidados.congregacaoNumero,
           };
@@ -222,16 +218,24 @@ export default function UsuarioDialog({
   );
 }
 
-await atualizarUsuario({
-  usuarioId: usuario.id,
+const dadosAtualizacao: Parameters<typeof atualizarUsuario>[0] = {
+      usuarioId: usuario.id,
         nome:
           dadosValidados.nomeLimpo,
         telefone:
           telefone.trim() || null,
-        papel,
         congregacaoId:
           dadosValidados.congregacaoNumero,
-      });
+      };
+
+      // O papel de um superadministrador é protegido e não pode ser rebaixado.
+      if (usuario.papel !== "superadmin") {
+        dadosAtualizacao.papel = papel === "admin" ? "admin" : "suporte";
+      } else {
+        delete dadosAtualizacao.congregacaoId;
+      }
+
+      await atualizarUsuario(dadosAtualizacao);
 
       await aoSalvar();
       fechar();
@@ -352,7 +356,7 @@ await atualizarUsuario({
                 event.target.value
               )
             }
-            disabled={!isSuperAdmin}
+            disabled={!isSuperAdmin || usuario?.papel === "superadmin"}
             className="w-full bg-transparent text-sm outline-none disabled:cursor-not-allowed disabled:text-[#6F7872]"
           >
             <option value="">
@@ -385,13 +389,18 @@ await atualizarUsuario({
                   | "suporte"
               )
             }
+            disabled={usuario?.papel === "superadmin"}
             className="w-full bg-transparent text-sm outline-none"
           >
             <option value="suporte">
               Suporte
             </option>
 
-            {isSuperAdmin && (
+            {isSuperAdmin && usuario?.papel === "superadmin" && (
+              <option value="superadmin">Superadministrador</option>
+            )}
+
+            {isSuperAdmin && usuario?.papel !== "superadmin" && (
               <option value="admin">
                 Administrador
               </option>

@@ -16,6 +16,7 @@ import type {
 type Props = {
   usuario: UsuarioAdmin;
   podeEditar: boolean;
+  podeAlternarAtivo?: boolean;
   alterandoAtivo: boolean;
   onEditar: (
     usuario: UsuarioAdmin
@@ -60,6 +61,7 @@ function obterTituloPapel(
 export default function UsuarioCard({
   usuario,
   podeEditar,
+  podeAlternarAtivo = podeEditar,
   alterandoAtivo,
   onEditar,
   onAlternarAtivo,
@@ -160,18 +162,20 @@ export default function UsuarioCard({
         </div>
       </div>
 
-      {podeEditar && (
+      {(podeEditar || podeAlternarAtivo) && (
         <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#DDE2DB] pt-4">
-          <button
-            type="button"
-            onClick={() =>
-              onEditar(usuario)
-            }
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DDE2DB] bg-[#DCE8D5]/60 px-3 py-2.5 text-xs font-semibold text-[#123D2C] transition hover:border-[#8FAF72] active:bg-[#DCE8D5]"
-          >
-            <Edit className="h-4 w-4" />
-            Editar
-          </button>
+          {podeEditar ? (
+            <button
+              type="button"
+              onClick={() => onEditar(usuario)}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DDE2DB] bg-[#DCE8D5]/60 px-3 py-2.5 text-xs font-semibold text-[#123D2C] transition hover:border-[#8FAF72] active:bg-[#DCE8D5]"
+            >
+              <Edit className="h-4 w-4" />
+              Editar
+            </button>
+          ) : (
+            <div aria-hidden="true" />
+          )}
 
           <button
             type="button"
@@ -179,6 +183,7 @@ export default function UsuarioCard({
               onAlternarAtivo(usuario)
             }
             disabled={
+              !podeAlternarAtivo ||
               alterandoAtivo ||
               !possuiAcesso
             }

@@ -13,6 +13,7 @@ export type UsuarioApp = {
   email: string | null;
   papel: PapelUsuario;
   ativo: boolean;
+  deve_trocar_senha: boolean;
 };
 
 export async function loginUsuario(email: string, senha: string) {
@@ -61,7 +62,8 @@ export async function buscarPerfilUsuario(
       nome_usuario,
       email,
       papel,
-      ativo
+      ativo,
+      deve_trocar_senha
     `)
     .eq("auth_user_id", usuarioAuth.id)
     .eq("ativo", true)

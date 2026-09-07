@@ -219,6 +219,15 @@ export default function UsuariosAdmin() {
     );
   }
 
+  function podeAlternarAtivo(usuario: UsuarioAdmin) {
+    if (!permissoes) return false;
+    if (permissoes.papel === "superadmin") return true;
+    return (
+      permissoes.papel === "admin" &&
+      usuario.congregacao_id === permissoes.congregacaoId
+    );
+  }
+
   async function alternarAtivo(
     usuario: UsuarioAdmin
   ) {
@@ -374,6 +383,7 @@ export default function UsuariosAdmin() {
                   podeEditar={podeEditarUsuario(
                     usuario
                   )}
+                  podeAlternarAtivo={podeAlternarAtivo(usuario)}
                   alterandoAtivo={
                     atualizandoUsuarioId ===
                     usuario.id

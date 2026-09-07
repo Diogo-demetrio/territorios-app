@@ -800,6 +800,13 @@ export async function PATCH(
   const solicitante =
     autenticacao.perfil;
 
+  const somenteAlteracaoAtivo =
+    corpo.ativo !== undefined &&
+    corpo.nome === undefined &&
+    corpo.telefone === undefined &&
+    corpo.papel === undefined &&
+    corpo.congregacaoId === undefined;
+
   if (
     solicitante.papel ===
     "admin"
@@ -815,8 +822,8 @@ export async function PATCH(
     }
 
     if (
-      usuarioAlvo.papel !==
-      "suporte"
+      usuarioAlvo.papel !== "suporte" &&
+      !somenteAlteracaoAtivo
     ) {
       return respostaErro(
         "Administradores podem alterar apenas usuários de suporte.",
@@ -865,6 +872,16 @@ export async function PATCH(
   ) {
     return respostaErro(
       "Este superadministrador não pode ser alterado por esta tela.",
+      403
+    );
+  }
+
+  if (
+    usuarioAlvo.papel === "superadmin" &&
+    (corpo.papel !== undefined || corpo.congregacaoId !== undefined)
+  ) {
+    return respostaErro(
+      "O papel e a congregação do superadministrador são protegidos.",
       403
     );
   }

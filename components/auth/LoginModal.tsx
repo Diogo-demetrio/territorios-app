@@ -61,7 +61,7 @@ export default function LoginModal({
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/40 px-4">
       <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
-        <h2 className="mb-1 text-xl font-bold text-violet-700">
+        <h2 className="mb-1 text-xl font-bold text-[#123D2C]">
           Acesso administrativo
         </h2>
 
@@ -83,7 +83,7 @@ export default function LoginModal({
           }
           onKeyDown={pressionarTecla}
           placeholder="seuemail@exemplo.com"
-          className="mb-3 w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-violet-500"
+          className="mb-3 w-full rounded-xl border border-[#DDE2DB] p-3 text-sm outline-none focus:border-[#2F6B4F] focus:ring-2 focus:ring-[#DCE8D5]"
         />
 
         <label className="mb-1 block text-xs font-semibold text-slate-600">
@@ -99,7 +99,7 @@ export default function LoginModal({
           }
           onKeyDown={pressionarTecla}
           placeholder="Sua senha"
-          className="mb-5 w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-violet-500"
+          className="mb-5 w-full rounded-xl border border-[#DDE2DB] p-3 text-sm outline-none focus:border-[#2F6B4F] focus:ring-2 focus:ring-[#DCE8D5]"
         />
 
         <div className="flex gap-2">
@@ -107,7 +107,7 @@ export default function LoginModal({
             type="button"
             onClick={fechar}
             disabled={carregando}
-            className="flex-1 rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-600 disabled:opacity-60"
+            className="flex-1 rounded-xl border border-[#DDE2DB] py-3 text-sm font-semibold text-[#4E5B54] transition hover:bg-[#F4F5F0] disabled:opacity-60"
           >
             Cancelar
           </button>
@@ -116,7 +116,7 @@ export default function LoginModal({
             type="button"
             onClick={entrar}
             disabled={carregando}
-            className="flex-1 rounded-xl bg-violet-700 py-3 text-sm font-semibold text-white disabled:opacity-60"
+            className="flex-1 rounded-xl bg-[#123D2C] py-3 text-sm font-semibold text-white transition hover:bg-[#0B2B20] disabled:opacity-60"
           >
             {carregando ? "Entrando..." : "Entrar"}
           </button>

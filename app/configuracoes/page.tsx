@@ -21,6 +21,7 @@ import {
 import LoginModal from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { supabase } from "@/lib/supabase";
+import PerfilAcesso from "@/components/auth/PerfilAcesso";
 
 const modulos = [
   {
@@ -241,6 +242,8 @@ function ConfiguracoesContent() {
         </section>
 
         {usuario && (
+          <>
+          <PerfilAcesso />
           <div className="mt-6 space-y-7">
             {secoes.map((secao) => {
               const modulosDaSecao = modulosVisiveis.filter(
@@ -290,6 +293,7 @@ function ConfiguracoesContent() {
               );
             })}
           </div>
+          </>
         )}
       </div>
 

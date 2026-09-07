@@ -5,11 +5,13 @@ import { ArrowLeft } from "lucide-react";
 
 import UsuariosAdmin from "@/components/auth/UsuariosAdmin";
 import { useAuth } from "@/components/auth/AuthProvider";
+import PerfilAcesso from "@/components/auth/PerfilAcesso";
 
 export default function UsuariosPage() {
   const {
     usuario,
     isAdmin,
+    isSuporte,
     carregando,
   } = useAuth();
 
@@ -40,10 +42,12 @@ export default function UsuariosPage() {
           <div className="rounded-[16px] border border-[#DDE2DB] bg-white p-4 text-sm text-[#6F7872]">
             Verificando acesso...
           </div>
-        ) : !usuario || !isAdmin ? (
+        ) : !usuario || (!isAdmin && !isSuporte) ? (
           <div className="rounded-[16px] border border-[#B84A4A]/25 bg-[#B84A4A]/8 p-4 text-sm text-[#8F3636]">
             Você não possui permissão para acessar esta página.
           </div>
+        ) : isSuporte && !isAdmin ? (
+          <PerfilAcesso />
         ) : (
           <UsuariosAdmin />
         )}
