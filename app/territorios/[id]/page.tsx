@@ -17,10 +17,13 @@ export default async function Territorio({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ publico?: string }>;
+  searchParams: Promise<{ publico?: string; ordem?: string }>;
 }) {
   const { id } = await params;
-  const { publico } = await searchParams;
+  const { publico, ordem } = await searchParams;
+  const ordenarPorNumero = ordem === "numero";
+  const ordenarPorSequencial = ordem === "sequencial";
+  const ordenarPorStatus = ordem === "status";
 
   const { data: territorioResumo, error: erroTerritorio } = await supabase
     .from("v_territorios_resumo")
@@ -89,11 +92,33 @@ export default async function Territorio({
     )
   `)
     .eq("territorio_id", id)
-.eq("ativo", true)
-.order("numero_sequencial", { ascending: true, nullsFirst: false })
+    .eq("ativo", true)
+    .order("numero_sequencial", { ascending: true, nullsFirst: false });
     
 
-  const lista = enderecos ?? [];
+  const comparador = new Intl.Collator("pt-BR", { numeric: true, sensitivity: "base" });
+  const lista = [...(enderecos ?? [])].sort((a, b) => {
+    const ordemStatus: Record<string, number> = {
+      novo: 0,
+      nao_visitado: 1,
+      nao_atendeu: 2,
+      visitado: 3,
+    };
+    if (ordenarPorStatus) {
+      const resultadoStatus = (ordemStatus[a.status] ?? 99) - (ordemStatus[b.status] ?? 99);
+      if (resultadoStatus !== 0) return resultadoStatus;
+    }
+    if (ordenarPorSequencial) {
+      const primeiroSequencial = Number(a.numero_sequencial ?? Number.MAX_SAFE_INTEGER);
+      const segundoSequencial = Number(b.numero_sequencial ?? Number.MAX_SAFE_INTEGER);
+      if (primeiroSequencial !== segundoSequencial) return primeiroSequencial - segundoSequencial;
+    }
+    const primeiro = ordenarPorNumero ? (a.numero ?? "") : (a.rua ?? "");
+    const segundo = ordenarPorNumero ? (b.numero ?? "") : (b.rua ?? "");
+    const resultado = comparador.compare(String(primeiro), String(segundo));
+    if (resultado !== 0) return resultado;
+    return comparador.compare(String(a.rua ?? ""), String(b.rua ?? ""));
+  });
 
   /*
    * Compatibilidade temporária:
@@ -242,6 +267,18 @@ export default async function Territorio({
               />
             </div>
           </div>
+
+          <form method="get" className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#DDE2DB] bg-white px-3 py-2.5">
+            {publico && <input type="hidden" name="publico" value={publico} />}
+            <label htmlFor="ordem-enderecos" className="text-sm font-semibold text-[#315541]">Ordenar endereços</label>
+            <select id="ordem-enderecos" name="ordem" defaultValue={ordenarPorStatus ? "status" : ordenarPorSequencial ? "sequencial" : ordenarPorNumero ? "numero" : "rua"} className="rounded-lg border border-[#DDE2DB] bg-[#F4F5F0] px-2.5 py-2 text-sm font-semibold text-[#123D2C] outline-none focus:border-[#2F6B4F]">
+              <option value="rua">Nome da rua</option>
+              <option value="numero">Número da casa</option>
+              <option value="sequencial">Número do endereço</option>
+              <option value="status">Status</option>
+            </select>
+            <button type="submit" className="rounded-lg bg-[#123D2C] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#0B2B20]">Aplicar</button>
+          </form>
         </div>
 
         {erroEnderecos && (

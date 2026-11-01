@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { supabase } from "@/lib/supabase";
 import StatusEndereco from "@/components/enderecos/StatusEndereco";
-import { montarMensagemEnderecos } from "@/lib/endereco";
+import { copiarEAbrirWhatsApp, montarMensagemEnderecos } from "@/lib/endereco";
 import { dataAtualSaoPaulo } from "@/lib/status";
 
 type Status = "visitado" | "nao_atendeu" | "nao_visitado" | "novo";
@@ -61,15 +61,18 @@ export default function ListaEnderecosSelecionavel({
       return;
     }
 
-    await navigator.clipboard.writeText(
-      montarMensagemEnderecos({
-        enderecos: listaSelecionada,
-        territorio,
-        congregacao,
-      })
-    );
-
-    alert("Mensagem copiada. Agora é só colar no WhatsApp.");
+    try {
+      await copiarEAbrirWhatsApp(
+        montarMensagemEnderecos({
+          enderecos: listaSelecionada,
+          territorio,
+          congregacao,
+        })
+      );
+    } catch (error) {
+      console.error(error);
+      alert("Não foi possível abrir o WhatsApp. A mensagem não foi copiada.");
+    }
   }
 
   async function alterarStatusLote(status: Status) {
@@ -214,7 +217,11 @@ export default function ListaEnderecosSelecionavel({
                 </button>
               )}
 
-              <StatusEndereco endereco={endereco} />
+              <StatusEndereco
+                endereco={endereco}
+                territorio={territorio}
+                congregacao={congregacao}
+              />
             </div>
           );
         })}

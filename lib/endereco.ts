@@ -189,3 +189,14 @@ ${obterGoogleMapsUrl(endereco)}`;
   })
   .join("\n\n━━━━━━━━━━━━━━\n\n")}`;
 }
+
+export async function copiarEAbrirWhatsApp(mensagem: string) {
+  await navigator.clipboard.writeText(mensagem);
+
+  const url = `https://wa.me/?text=${encodeURIComponent(mensagem)}`;
+  const janela = window.open(url, "_blank", "noopener,noreferrer");
+
+  if (!janela) {
+    window.location.href = url;
+  }
+}

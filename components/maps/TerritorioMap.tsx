@@ -10,6 +10,7 @@ import {
   Tooltip,
   useMap,
 } from "react-leaflet";
+import { useEffect, useState } from "react";
 import L from "leaflet";
 import {
   AlertTriangle,
@@ -17,6 +18,7 @@ import {
   MapPinned,
   Navigation,
   CheckCircle,
+  Locate,
 } from "lucide-react";
 
 import { STATUS_ENDERECO, normalizarStatus } from "@/lib/status";
@@ -29,6 +31,7 @@ type Props = {
 };
 
 type PontoMapa = EnderecoMapa & { coords: [number, number] };
+type Localizacao = { coords: [number, number]; accuracy: number };
 
 function coordenadas(endereco: EnderecoMapa): [number, number] | null {
   if (endereco.latitude && endereco.longitude) {
@@ -62,12 +65,54 @@ function AjustarZoom({ pontos }: { pontos: PontoMapa[] }) {
   return null;
 }
 
+function RecentralizarLocalizacao({ coords }: { coords: [number, number] | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (coords) map.flyTo(coords, Math.max(map.getZoom(), 15), { duration: 0.8 });
+  }, [coords, map]);
+  return null;
+}
+
+function distanciaMetros(a: [number, number], b: [number, number]) {
+  const raio = 6371000;
+  const rad = (valor: number) => (valor * Math.PI) / 180;
+  const dLat = rad(b[0] - a[0]);
+  const dLng = rad(b[1] - a[1]);
+  const valor = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * raio * Math.atan2(Math.sqrt(valor), Math.sqrt(1 - valor));
+}
+
+function formatarDistancia(metros: number) {
+  return metros < 1000 ? `${Math.round(metros)} m` : `${(metros / 1000).toFixed(1).replace(".", ",")} km`;
+}
+
 export default function TerritorioMap({ enderecos, limites }: Props) {
   const pontos = enderecos
     .map((e) => ({ ...e, coords: coordenadas(e) }))
     .filter((e): e is PontoMapa => e.coords !== null);
 
-  const centro = pontos[0]?.coords ?? [-28.6778, -49.3697];
+  const centro: [number, number] = pontos[0]?.coords ?? [-28.6778, -49.3697];
+  const [localizacao, setLocalizacao] = useState<Localizacao | null>(null);
+  const [localizando, setLocalizando] = useState(false);
+
+  function localizar() {
+    if (!navigator.geolocation) {
+      window.alert("Seu dispositivo não disponibilizou a localização.");
+      return;
+    }
+    setLocalizando(true);
+    navigator.geolocation.getCurrentPosition(
+      (posicao) => {
+        setLocalizacao({ coords: [posicao.coords.latitude, posicao.coords.longitude], accuracy: posicao.coords.accuracy });
+        setLocalizando(false);
+      },
+      () => {
+        setLocalizando(false);
+        window.alert("Não foi possível obter sua localização. Verifique a permissão do navegador.");
+      },
+      { enableHighAccuracy: true, maximumAge: 30000, timeout: 10000 },
+    );
+  }
 
   return (
     <div className="relative z-0 mb-24 overflow-hidden rounded-[20px] border border-[#DDE2DB] bg-white shadow-[0_8px_28px_rgba(23,33,28,0.08)]">
@@ -78,6 +123,13 @@ export default function TerritorioMap({ enderecos, limites }: Props) {
         />
 
         <AjustarZoom pontos={pontos} />
+        <RecentralizarLocalizacao coords={localizacao?.coords ?? null} />
+
+        {localizacao && (
+          <CircleMarker center={localizacao.coords} radius={8} pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#2563EB", fillOpacity: 1 }}>
+            <Tooltip permanent direction="top" offset={[0, -8]}>Você está aqui</Tooltip>
+          </CircleMarker>
+        )}
 
         {limites.map((limite) => (
           <Polygon
@@ -150,6 +202,12 @@ export default function TerritorioMap({ enderecos, limites }: Props) {
                     </span>
                   </div>
 
+                  {localizacao && (
+                    <div className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800">
+                      Aproximadamente {formatarDistancia(distanciaMetros(localizacao.coords, endereco.coords))} daqui
+                    </div>
+                  )}
+
                   {endereco.possivelDuplicado && (
                     <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-red-800">
                       <div className="flex items-center gap-2 font-semibold">
@@ -186,6 +244,12 @@ export default function TerritorioMap({ enderecos, limites }: Props) {
           );
         })}
       </MapContainer>
+      <div className="pointer-events-none absolute right-3 top-3 z-[500]">
+        <button type="button" onClick={localizar} disabled={localizando} className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#DDE2DB] bg-white px-3 py-2 text-sm font-semibold text-[#123D2C] shadow-lg transition hover:bg-[#F4F5F0] disabled:opacity-60">
+          <Locate className="h-4 w-4" />
+          {localizando ? "Localizando…" : "Minha localização"}
+        </button>
+      </div>
     </div>
   );
 }

@@ -20,16 +20,21 @@ import {
 import {
   obterTextoEndereco,
   obterGoogleMapsUrl,
-  montarMensagemEndereco,
+  montarMensagemEnderecos,
+  copiarEAbrirWhatsApp,
   formatarDataBR,
 } from "@/lib/endereco";
 
 type Props = {
   endereco: any;
+  territorio?: any;
+  congregacao?: any;
 };
 
 export default function StatusEndereco({
   endereco,
+  territorio,
+  congregacao,
 }: Props) {
 
   const { usuario, isAdmin } = useAuth();
@@ -43,10 +48,11 @@ export default function StatusEndereco({
   const mapsUrl = obterGoogleMapsUrl(endereco);
   const textoEndereco = obterTextoEndereco(endereco);
 
-  const textoMensagem = montarMensagemEndereco({
-    ...endereco,
-    status: statusAtual,
-    ultima_visita: ultimaVisita,
+  const territorioMensagem = territorio ?? endereco.territorios ?? {};
+  const textoMensagem = montarMensagemEnderecos({
+    enderecos: [{ ...endereco, status: statusAtual, ultima_visita: ultimaVisita }],
+    territorio: territorioMensagem,
+    congregacao,
   });
 
   const tipoImovel =
@@ -63,11 +69,13 @@ export default function StatusEndereco({
     alert("Endereço copiado!");
   }
 
-  function copiarMensagem() {
-    navigator.clipboard.writeText(textoMensagem);
-    alert(
-      "Mensagem copiada. Agora é só colar no WhatsApp."
-    );
+  async function copiarMensagem() {
+    try {
+      await copiarEAbrirWhatsApp(textoMensagem);
+    } catch (error) {
+      console.error(error);
+      alert("Não foi possível abrir o WhatsApp. A mensagem não foi copiada.");
+    }
   }
 
   function abrirMaps() {

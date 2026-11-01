@@ -8,12 +8,13 @@ import {
   MapPinned,
   Users,
   Settings,
+  CircleHelp,
 } from "lucide-react";
 
 type Props = {
   congregacaoId: string;
   variant?: "default" | "green";
-  activeItem?: "congregacoes" | "territorios" | "mapa" | "publicadores" | "configuracoes";
+  activeItem?: "congregacoes" | "territorios" | "mapa" | "ajuda" | "publicadores" | "configuracoes";
   publicSlug?: string;
 };
 
@@ -44,6 +45,12 @@ export default function MobileBottomNav({
       label: "Mapa",
       icon: MapPinned,
     },
+    {
+      id: "ajuda" as const,
+      href: publicSlug ? `/ajuda?congregacao=${publicSlug}` : "/ajuda",
+      label: "Ajuda",
+      icon: CircleHelp,
+    },
   ];
 
   const itensAdministrativos = [
@@ -64,6 +71,12 @@ export default function MobileBottomNav({
       href: `/congregacoes/${congregacaoId}/mapa`,
       label: "Mapa",
       icon: MapPinned,
+    },
+    {
+      id: "ajuda" as const,
+      href: "/ajuda",
+      label: "Ajuda",
+      icon: CircleHelp,
     },
     {
       id: "publicadores" as const,

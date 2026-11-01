@@ -362,10 +362,12 @@ function lerKml(conteudo: string, arquivo: string): LimiteImportado {
   }
 
   const nomeDocumento = textoPrimeiro(documento, "Document", "name");
-  const nome = dadoEstendido(placemark, "Name") ||
+  const nomeOriginal = dadoEstendido(placemark, "Name") ||
     textoFilho(placemark, "name") ||
     nomeDocumento ||
     arquivo.replace(/\.kml$/i, "");
+  const cidade = extrairCidade(placemark, nomeOriginal, nomeDocumento);
+  const nome = nomeComCidade(nomeOriginal, cidade);
   const numero = extrairNumero(nomeDocumento, arquivo);
   const idioma = dadoEstendido(placemark, "Language");
 
@@ -419,6 +421,34 @@ function extrairNumero(...valores: Array<string | null>) {
     if (numero) return numero;
   }
   return null;
+}
+
+function extrairCidade(placemark: Element, nomePlacemark: string, nomeDocumento: string | null) {
+  const cidadeInformada = ["City", "Cidade", "Municipality", "Municipio"]
+    .map((campo) => dadoEstendido(placemark, campo))
+    .find(Boolean);
+
+  if (cidadeInformada) return limparCidade(cidadeInformada);
+
+  const origem = nomePlacemark || nomeDocumento;
+  const trecho = origem?.match(/[-–—]\s*([^,|]+)(?:,\s*[A-Z]{2})?\s*$/)?.[1];
+  return trecho ? limparCidade(trecho) : null;
+}
+
+function limparCidade(valor: string) {
+  return valor
+    .replace(/^espanhol\s*[-–—]\s*/i, "")
+    .replace(/^portugu[eê]s\s*[-–—]\s*/i, "")
+    .replace(/\s+SC$/i, "")
+    .trim();
+}
+
+function nomeComCidade(nome: string, cidade: string | null) {
+  if (!cidade) return nome.trim();
+  const nomeNormalizado = nome.toLocaleLowerCase("pt-BR");
+  const cidadeNormalizada = cidade.toLocaleLowerCase("pt-BR");
+  if (nomeNormalizado.includes(cidadeNormalizada)) return nome.trim();
+  return `${nome.trim()} · ${cidade}`;
 }
 
 function corPorIdioma(idioma: string) {
