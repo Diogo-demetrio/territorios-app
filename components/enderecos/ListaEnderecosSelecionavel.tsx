@@ -18,9 +18,9 @@ export default function ListaEnderecosSelecionavel({ enderecos, territorio, cong
       <button type="button" onClick={() => toggle(endereco.id)} aria-label={selecionado ? "Desmarcar endereço" : "Selecionar endereço"} className={`absolute right-16 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 transition ${selecionado ? "border-[#123D2C] bg-[#123D2C] text-white shadow-[0_2px_8px_rgba(18,61,44,0.28)]" : "border-[#6F887B] bg-white text-transparent shadow-[0_1px_5px_rgba(18,61,44,0.18)]"}`}><Check className="h-4 w-4" /></button>
       <StatusEndereco endereco={endereco} territorio={territorio} congregacao={congregacao} />
     </div>; })}
-    {selecionados.length > 0 && <div className="fixed bottom-40 right-4 z-30 flex flex-col gap-3 sm:bottom-24 sm:right-6">
+    {selecionados.length > 0 && <div className="fixed bottom-52 right-4 z-30 flex flex-col gap-3 sm:bottom-32 sm:right-6">
       <button onClick={whatsapp} aria-label="Enviar endereços pelo WhatsApp" className="grid h-14 w-14 place-items-center rounded-full bg-[#2F6B4F] text-white shadow-[0_5px_18px_rgba(18,61,44,0.3)] transition hover:bg-[#123D2C]"><Send className="h-6 w-6" /></button>
-      <button onClick={copiar} aria-label="Copiar endereços selecionados" className="grid h-14 w-14 place-items-center rounded-full border border-[#DDE2DB] bg-white text-[#123D2C] shadow-[0_5px_18px_rgba(18,61,44,0.18)] transition hover:bg-[#F4F5F0]"><Copy className="h-6 w-6" /></button>
+      <button onClick={copiar} aria-label="Copiar endereços selecionados" className="grid h-14 w-14 place-items-center rounded-full border border-[#8FAF72] bg-[#DCE8D5] text-[#123D2C] shadow-[0_5px_18px_rgba(18,61,44,0.22)] transition hover:bg-[#C9DDBE]"><Copy className="h-6 w-6" /></button>
     </div>}
   </div>;
 }
