@@ -39,7 +39,7 @@ export default function AdminEnderecoArea({
       <button
         type="button"
         onClick={() => setDialogAberto(true)}
-        className="fixed bottom-28 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#123D2C] text-white shadow-[0_8px_24px_rgba(11,43,32,0.30)] transition hover:bg-[#0B2B20] active:scale-95"
+        className="fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#123D2C] text-white shadow-[0_8px_24px_rgba(11,43,32,0.30)] transition hover:bg-[#0B2B20] active:scale-95"
         aria-label="Novo endereço"
         title="Novo endereço"
       >

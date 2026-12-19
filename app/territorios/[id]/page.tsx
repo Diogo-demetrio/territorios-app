@@ -145,7 +145,7 @@ export default async function Territorio({
 
   return (
     <main className="min-h-screen bg-[#F4F5F0] pb-28 text-[#17211C] [font-family:var(--font-geist-sans)]">
-      <header className="sticky top-0 z-20 bg-[#123D2C] px-4 py-4 text-white shadow-[0_5px_20px_rgba(11,43,32,0.16)] sm:py-5">
+      <header className="sticky top-0 z-20 bg-[#123D2C] px-4 py-2.5 text-white shadow-[0_5px_20px_rgba(11,43,32,0.16)] sm:py-3">
         <div className="mx-auto flex max-w-[760px] items-center gap-3">
           <Link
             href={

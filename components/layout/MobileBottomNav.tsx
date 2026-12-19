@@ -102,7 +102,7 @@ export default function MobileBottomNav({
           : "border-t bg-violet-700"
       }`}
     >
-      <div className="mx-auto flex max-w-[820px] justify-around px-2 py-2.5 sm:py-3">
+      <div className="mx-auto flex max-w-[820px] justify-around px-2 py-1 sm:py-1.5">
         {itens.map((item) => {
           const Icon = item.icon;
 
@@ -133,7 +133,7 @@ export default function MobileBottomNav({
               }`}
             >
               <div
-                className={`flex h-8 w-12 items-center justify-center rounded-xl transition ${
+                className={`flex h-7 w-12 items-center justify-center rounded-xl transition ${
                   ativo && variant === "green"
                     ? "bg-white/12 text-[#DCE8D5]"
                     : ""
