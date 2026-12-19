@@ -1,14 +1,10 @@
 "use client";
 
-import { Check, CheckSquare, Copy, Send, X } from "lucide-react";
+import { Check, Copy, Send, X } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { supabase } from "@/lib/supabase";
 import StatusEndereco from "@/components/enderecos/StatusEndereco";
 import { copiarEAbrirWhatsApp, montarMensagemEnderecos } from "@/lib/endereco";
-import { dataAtualSaoPaulo } from "@/lib/status";
-
-type Status = "visitado" | "nao_atendeu" | "nao_visitado" | "novo";
 
 type Props = {
   enderecos: any[];
@@ -21,9 +17,10 @@ export default function ListaEnderecosSelecionavel({
   territorio,
   congregacao,
 }: Props) {
-  const [modoSelecao, setModoSelecao] = useState(false);
+  const modoSelecao = true;
   const [selecionados, setSelecionados] = useState<number[]>([]);
-  const { isSuporte } = useAuth();
+  const [mostrarEnviosIndividuais, setMostrarEnviosIndividuais] = useState(false);
+  useAuth();
 
   const listaSelecionada = enderecos.filter((e) => selecionados.includes(e.id));
 
@@ -34,8 +31,23 @@ export default function ListaEnderecosSelecionavel({
   }
 
   function cancelarSelecao() {
-    setModoSelecao(false);
     setSelecionados([]);
+    setMostrarEnviosIndividuais(false);
+  }
+
+  async function encaminharIndividual(endereco: any) {
+    try {
+      await copiarEAbrirWhatsApp(
+        montarMensagemEnderecos({
+          enderecos: [endereco],
+          territorio,
+          congregacao,
+        })
+      );
+    } catch (error) {
+      console.error(error);
+      alert("Não foi possível abrir o WhatsApp. A mensagem não foi copiada.");
+    }
   }
 
   async function copiarSelecionados() {
@@ -75,53 +87,10 @@ export default function ListaEnderecosSelecionavel({
     }
   }
 
-  async function alterarStatusLote(status: Status) {
-    if (!isSuporte) {
-      alert("Você precisa entrar como suporte ou administrador.");
-      return;
-    }
-
-    if (selecionados.length === 0) {
-      alert("Selecione pelo menos um endereço.");
-      return;
-    }
-
-    const confirmar = confirm(
-      `Alterar ${selecionados.length} endereço(s) selecionado(s)?`
-    );
-
-    if (!confirmar) return;
-
-    const hoje = dataAtualSaoPaulo();
-
-    const dados =
-      status === "visitado" ? { status, ultima_visita: hoje } : { status };
-
-    const { error } = await supabase
-      .from("enderecos")
-      .update(dados)
-      .in("id", selecionados);
-
-    if (error) {
-      alert("Erro ao alterar status em lote.");
-      return;
-    }
-
-    location.reload();
-  }
-
   return (
     <div>
       <div className="mb-4">
-        {!modoSelecao ? (
-          <button
-            onClick={() => setModoSelecao(true)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] border border-[#DDE2DB] bg-white px-4 py-2.5 text-sm font-semibold text-[#123D2C] shadow-[0_3px_12px_rgba(18,61,44,0.035)] transition hover:border-[#8FAF72]/60 hover:bg-[#F9FBF7] active:scale-[0.99]"
-          >
-            <CheckSquare className="h-4 w-4" />
-            Selecionar endereços
-          </button>
-        ) : (
+        {modoSelecao && (
           <div className="space-y-3 rounded-[18px] border border-[#8FAF72]/60 bg-[#F9FBF7] p-3.5 shadow-[0_4px_16px_rgba(18,61,44,0.05)]">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-[#123D2C]">
@@ -155,35 +124,33 @@ export default function ListaEnderecosSelecionavel({
               </button>
             </div>
 
-            {isSuporte && (
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => alterarStatusLote("visitado")}
-                  className="rounded-xl bg-green-50 py-2 text-xs font-bold text-green-700"
-                >
-                  Marcar visitado
-                </button>
+            {listaSelecionada.length > 1 && (
+              <button
+                onClick={() => setMostrarEnviosIndividuais((atual) => !atual)}
+                className="min-h-10 w-full rounded-xl border border-[#8FAF72]/50 bg-[#F9FBF7] px-3 py-2 text-xs font-semibold text-[#123D2C]"
+              >
+                {mostrarEnviosIndividuais ? "Fechar envios individuais" : "Enviar individualmente"}
+              </button>
+            )}
 
-                <button
-                  onClick={() => alterarStatusLote("nao_atendeu")}
-                  className="rounded-xl bg-orange-50 py-2 text-xs font-bold text-orange-700"
-                >
-                  Não atendeu
-                </button>
-
-                <button
-                  onClick={() => alterarStatusLote("nao_visitado")}
-                  className="rounded-xl bg-red-50 py-2 text-xs font-bold text-red-700"
-                >
-                  Não visitado
-                </button>
-
-                <button
-                  onClick={() => alterarStatusLote("novo")}
-                  className="rounded-xl bg-blue-50 py-2 text-xs font-bold text-blue-700"
-                >
-                  Novo
-                </button>
+            {mostrarEnviosIndividuais && (
+              <div className="space-y-2 rounded-xl border border-[#DDE2DB] bg-white p-2">
+                <p className="px-1 text-xs text-[#6F7872]">
+                  Cada botão abre uma mensagem separada no WhatsApp.
+                </p>
+                {listaSelecionada.map((endereco) => (
+                  <div key={endereco.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#F4F5F0] px-3 py-2">
+                    <span className="min-w-0 truncate text-xs font-semibold text-[#17211C]">
+                      {endereco.rua}, {endereco.numero}
+                    </span>
+                    <button
+                      onClick={() => encaminharIndividual(endereco)}
+                      className="shrink-0 rounded-lg bg-[#2F6B4F] px-3 py-2 text-xs font-semibold text-white"
+                    >
+                      WhatsApp
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -207,10 +174,10 @@ export default function ListaEnderecosSelecionavel({
                 <button
                   type="button"
                   onClick={() => toggleSelecionado(endereco.id)}
-                  className={`absolute right-4 top-14 z-10 flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                  className={`absolute right-4 top-14 z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 transition ${
                     selecionado
                       ? "border-[#123D2C] bg-[#123D2C] text-white"
-                      : "border-[#DDE2DB] bg-white text-transparent"
+                      : "border-[#6F887B] bg-white text-transparent shadow-[0_1px_5px_rgba(18,61,44,0.18)]"
                   }`}
                 >
                   <Check className="h-4 w-4" />
@@ -229,3 +196,4 @@ export default function ListaEnderecosSelecionavel({
     </div>
   );
 }
+
