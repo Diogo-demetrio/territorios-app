@@ -20,8 +20,6 @@ export default function PerfilAcesso() {
   const [salvando, setSalvando] = useState(false);
 
   if (!usuario) return null;
-  const authUserId = usuario.auth_user_id;
-
   async function trocarSenha() {
     if (novaSenha.length < 8) {
       alert("A nova senha precisa ter pelo menos 8 caracteres.");
@@ -34,9 +32,21 @@ export default function PerfilAcesso() {
     }
 
     setSalvando(true);
-    const { error: erroSenha } = await supabase.auth.updateUser({
-      password: novaSenha,
+    const { data: sessao } = await supabase.auth.getSession();
+    const token = sessao.session?.access_token;
+    if (!token) {
+      setSalvando(false);
+      alert("Sua sessão expirou. Entre novamente.");
+      return;
+    }
+
+    const resposta = await fetch("/api/auth/minha-senha", {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ novaSenha }),
     });
+    const dados = await resposta.json().catch(() => ({}));
+    const erroSenha = resposta.ok ? null : new Error(dados.erro || "Não foi possível alterar a senha.");
 
     if (erroSenha) {
       setSalvando(false);
@@ -44,17 +54,7 @@ export default function PerfilAcesso() {
       return;
     }
 
-    const { error: erroPerfil } = await supabase
-      .from("usuarios_app")
-      .update({ deve_trocar_senha: false })
-      .eq("auth_user_id", authUserId);
-
     setSalvando(false);
-
-    if (erroPerfil) {
-      alert("A senha foi alterada, mas não foi possível atualizar o aviso de troca pendente.");
-      return;
-    }
 
     setNovaSenha("");
     setConfirmacao("");

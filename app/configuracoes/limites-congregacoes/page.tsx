@@ -319,57 +319,26 @@ function lerKml(conteudo: string, arquivo: string): LimiteImportado {
   const placemarks = elementos(documento, "Placemark").filter(
     (placemark) => elementos(placemark, "Polygon").length > 0
   );
-  const poligonos = placemarks.flatMap((placemark) =>
-    elementos(placemark, "Polygon")
-  );
+  const nomeDocumento = textoPrimeiro(documento, "Document", "name");
+  const poligonos = placemarks.flatMap((placemark) => elementos(placemark, "Polygon"));
+  const coordenadasPartes = poligonos.map(lerPoligono).filter((parte): parte is CoordenadaLimite[] => parte.length >= 4);
 
-  if (placemarks.length !== 1 || poligonos.length !== 1) {
-    throw new Error(
-      "Este KML precisa conter exatamente um polígono macro de congregação."
-    );
+  if (coordenadasPartes.length === 0) {
+    throw new Error("O KML não possui coordenadas válidas para os polígonos.");
   }
 
   const placemark = placemarks[0];
-  const anelExterno = elementos(poligonos[0], "outerBoundaryIs")[0];
-  const textoCoordenadas = anelExterno
-    ? elementos(anelExterno, "coordinates")[0]?.textContent
-    : null;
-
-  if (!textoCoordenadas) {
-    throw new Error("O KML não possui coordenadas válidas para o polígono.");
-  }
-
-  const coordenadas = textoCoordenadas
-    .trim()
-    .split(/\s+/)
-    .map((item): CoordenadaLimite => {
-      const [longitude, latitude] = item.split(",").map(Number);
-      return [latitude, longitude];
-    })
-    .filter(
-      ([latitude, longitude]) =>
-        Number.isFinite(latitude) && Number.isFinite(longitude)
-    );
-
-  if (coordenadas.length < 4) {
-    throw new Error("O polígono do KML possui poucos pontos válidos.");
-  }
-
-  const primeiro = coordenadas[0];
-  const ultimo = coordenadas[coordenadas.length - 1];
-  if (primeiro[0] !== ultimo[0] || primeiro[1] !== ultimo[1]) {
-    coordenadas.push([...primeiro]);
-  }
-
-  const nomeDocumento = textoPrimeiro(documento, "Document", "name");
-  const nomeOriginal = dadoEstendido(placemark, "Name") ||
+  const nomeOriginal = nomeDocumento || dadoEstendido(placemark, "Name") ||
     textoFilho(placemark, "name") ||
     nomeDocumento ||
     arquivo.replace(/\.kml$/i, "");
-  const cidade = extrairCidade(placemark, nomeOriginal, nomeDocumento);
-  const nome = nomeComCidade(nomeOriginal, cidade);
-  const numero = extrairNumero(nomeDocumento, arquivo);
-  const idioma = dadoEstendido(placemark, "Language");
+  const cidades = Array.from(new Set(placemarks.map((item) => extrairCidade(item, textoFilho(item, "name") || "", nomeDocumento, arquivo)).filter(Boolean))) as string[];
+  const nome = nomeComCidades(limparNumeroTecnico(nomeOriginal), cidades);
+  const numeroBruto = extrairNumero(nomeDocumento, arquivo);
+  const numero = numeroBruto === "00001" && /espanhola.*i[cç]ara/i.test(`${nomeDocumento} ${arquivo}`)
+    ? "PENDENTE-ESPANHOL-ICARA"
+    : numeroBruto;
+  const idioma = dadoEstendido(placemark, "Language") || idiomaPeloNome(nomeOriginal, arquivo);
 
   if (!numero) {
     throw new Error(
@@ -385,16 +354,31 @@ function lerKml(conteudo: string, arquivo: string): LimiteImportado {
     nome,
     numero,
     idioma,
-    tipo: dadoEstendido(placemark, "Type") || "Território de congregação",
+    tipo: dadoEstendido(placemark, "Type") || "Grupo de idioma em avaliação",
     atualizado_origem_em: dadoEstendido(placemark, "LastUpdatedIso") || null,
-    coordenadas,
-    cor: corPorIdioma(idioma),
+    coordenadas: coordenadasPartes.length === 1 ? coordenadasPartes[0] : coordenadasPartes,
+    cor: corDoKml(documento, placemark) || corPorIdioma(idioma),
     arquivo,
   };
 }
 
 function elementos(raiz: Document | Element, nome: string) {
   return Array.from(raiz.getElementsByTagNameNS("*", nome));
+}
+
+function lerPoligono(poligono: Element): CoordenadaLimite[] {
+  const anelExterno = elementos(poligono, "outerBoundaryIs")[0];
+  const texto = anelExterno ? elementos(anelExterno, "coordinates")[0]?.textContent : null;
+  if (!texto) return [];
+  const coordenadas = texto.trim().split(/\s+/).map((item): CoordenadaLimite => {
+    const [longitude, latitude] = item.split(",").map(Number);
+    return [latitude, longitude];
+  }).filter(([latitude, longitude]) => Number.isFinite(latitude) && Number.isFinite(longitude));
+  if (coordenadas.length < 4) return [];
+  const primeiro = coordenadas[0];
+  const ultimo = coordenadas[coordenadas.length - 1];
+  if (primeiro[0] !== ultimo[0] || primeiro[1] !== ultimo[1]) coordenadas.push([...primeiro]);
+  return coordenadas;
 }
 
 function textoFilho(elemento: Element, nome: string) {
@@ -417,22 +401,31 @@ function dadoEstendido(placemark: Element, nome: string) {
 
 function extrairNumero(...valores: Array<string | null>) {
   for (const valor of valores) {
-    const numero = valor?.match(/\((\d+)\)/)?.[1];
+    const numero = valor?.match(/\((\d+|PENDENTE-[A-Z0-9-]+)\)/i)?.[1];
     if (numero) return numero;
   }
   return null;
 }
 
-function extrairCidade(placemark: Element, nomePlacemark: string, nomeDocumento: string | null) {
+function idiomaPeloNome(nome: string, arquivo: string) {
+  const texto = `${nome} ${arquivo}`.toLocaleLowerCase("pt-BR");
+  if (texto.includes("espanhola") || texto.includes("espanhol")) return "Espanhol";
+  if (texto.includes("sinais")) return "Língua de sinais";
+  return null;
+}
+
+function extrairCidade(placemark: Element, nomePlacemark: string, nomeDocumento: string | null, arquivo: string) {
   const cidadeInformada = ["City", "Cidade", "Municipality", "Municipio"]
     .map((campo) => dadoEstendido(placemark, campo))
     .find(Boolean);
 
   if (cidadeInformada) return limparCidade(cidadeInformada);
 
-  const origem = nomePlacemark || nomeDocumento;
-  const trecho = origem?.match(/[-–—]\s*([^,|]+)(?:,\s*[A-Z]{2})?\s*$/)?.[1];
-  return trecho ? limparCidade(trecho) : null;
+  for (const origem of [nomePlacemark, nomeDocumento, arquivo.replace(/\.kml$/i, "")]) {
+    const trecho = origem?.match(/[-–—]\s*([^,|]+?)(?:\s*,?\s*[A-Z]{2})?(?:\s*\(\d+\))?\s*$/)?.[1];
+    if (trecho) return limparCidade(trecho);
+  }
+  return null;
 }
 
 function limparCidade(valor: string) {
@@ -451,12 +444,34 @@ function nomeComCidade(nome: string, cidade: string | null) {
   return `${nome.trim()} · ${cidade}`;
 }
 
+function nomeComCidades(nome: string, cidades: string[]) {
+  if (cidades.length === 0) return nome.trim();
+  const faltantes = cidades.filter((cidade) => !nome.toLocaleLowerCase("pt-BR").includes(cidade.toLocaleLowerCase("pt-BR")));
+  return faltantes.length === 0 ? nome.trim() : `${nome.trim()} · ${cidades.join(", ")}`;
+}
+
+function limparNumeroTecnico(nome: string) {
+  return nome.replace(/\s*\((?:00001|PENDENTE-[A-Z0-9-]+)\)\s*$/i, "").trim();
+}
+
 function corPorIdioma(idioma: string) {
   const normalizado = idioma.toLocaleLowerCase("pt-BR");
   if (normalizado.includes("espanhol")) return "#dc2626";
   if (normalizado.includes("sinais")) return "#16a34a";
   if (normalizado.includes("crioulo")) return "#d97706";
   return "#2563eb";
+}
+
+function corDoKml(documento: Document, placemark: Element) {
+  const referencia = textoFilho(placemark, "styleUrl") || elementos(placemark, "styleUrl")[0]?.textContent?.trim();
+  const id = referencia?.replace(/^#/, "");
+  const estilos = elementos(documento, "Style").concat(elementos(documento, "CascadingStyle"));
+  const estilo = estilos.find((item) => item.getAttribute("id") === id || item.getAttribute("kml:id") === id) || estilos[0];
+  const linha = estilo ? elementos(estilo, "LineStyle")[0] : null;
+  const corKml = linha ? elementos(linha, "color")[0]?.textContent?.trim() : null;
+  if (!corKml || !/^[0-9a-f]{8}$/i.test(corKml)) return null;
+  const rrggbb = `${corKml.slice(6, 8)}${corKml.slice(4, 6)}${corKml.slice(2, 4)}`;
+  return `#${rrggbb}`;
 }
 
 function formatarData(data: string | null) {

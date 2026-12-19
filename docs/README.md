@@ -48,3 +48,7 @@ Designações
 ↓
 
 Mapa
+
+## Documentação de referência
+
+- [Guia completo do aplicativo](./GUIA_APP.md)

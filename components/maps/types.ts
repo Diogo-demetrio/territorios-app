@@ -7,5 +7,5 @@ export type LimiteCongregacao = {
   idioma: string;
   cor: string;
   atualizado_origem_em: string | null;
-  coordenadas: CoordenadaLimite[];
+  coordenadas: CoordenadaLimite[] | CoordenadaLimite[][];
 };

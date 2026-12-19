@@ -77,62 +77,8 @@ function emailValido(email: string) {
   );
 }
 
-function gerarSenhaTemporaria(
-  tamanho = 12
-) {
-  const maiusculas =
-    "ABCDEFGHJKLMNPQRSTUVWXYZ";
-
-  const minusculas =
-    "abcdefghijkmnopqrstuvwxyz";
-
-  const numeros = "23456789";
-  const simbolos = "!@#$%&*?";
-
-  const todos =
-    maiusculas +
-    minusculas +
-    numeros +
-    simbolos;
-
-  const caracteres = [
-    maiusculas[
-      randomInt(maiusculas.length)
-    ],
-    minusculas[
-      randomInt(minusculas.length)
-    ],
-    numeros[randomInt(numeros.length)],
-    simbolos[randomInt(simbolos.length)],
-  ];
-
-  while (
-    caracteres.length < tamanho
-  ) {
-    caracteres.push(
-      todos[randomInt(todos.length)]
-    );
-  }
-
-  for (
-    let indice =
-      caracteres.length - 1;
-    indice > 0;
-    indice -= 1
-  ) {
-    const outroIndice =
-      randomInt(indice + 1);
-
-    [
-      caracteres[indice],
-      caracteres[outroIndice],
-    ] = [
-      caracteres[outroIndice],
-      caracteres[indice],
-    ];
-  }
-
-  return caracteres.join("");
+function gerarSenhaTemporaria() {
+  return randomInt(100000, 1000000).toString();
 }
 
 async function buscarSolicitante(

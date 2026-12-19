@@ -10,7 +10,7 @@ type Cidade = {
   ativo: boolean;
 };
 
-export default function CidadesBairrosAdmin() {
+export default function CidadesBairrosAdmin({ congregacaoId }: { congregacaoId: number }) {
   const [cidades, setCidades] = useState<Cidade[]>([]);
   const [nomeCidade, setNomeCidade] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -22,7 +22,7 @@ export default function CidadesBairrosAdmin() {
     const { data, error } = await supabase
       .from("cidades")
 .select("id, nome, ativo")
-.eq("congregacao_id", 2)
+        .eq("congregacao_id", congregacaoId)
 .order("nome");
 
     setCarregando(false);
@@ -45,7 +45,7 @@ export default function CidadesBairrosAdmin() {
     setSalvando(true);
 
     const { error } = await supabase.from("cidades").insert({
-      congregacao_id: 2,
+    congregacao_id: congregacaoId,
       nome: nomeCidade.trim(),
       ativo: true,
     });

@@ -25,6 +25,15 @@ import PerfilAcesso from "@/components/auth/PerfilAcesso";
 
 const modulos = [
   {
+    titulo: "Congregações",
+    descricao: "Cadastrar e aprovar congregações",
+    href: "/configuracoes/congregacoes",
+    icone: Building2,
+    somenteAdmin: true,
+    somenteSuperAdmin: true,
+    secao: "Gestão",
+  },
+  {
     titulo: "Limites de congregações",
     descricao: "Importar territórios macro em KML",
     href: "/configuracoes/limites-congregacoes",

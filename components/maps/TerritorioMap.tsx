@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { STATUS_ENDERECO, normalizarStatus } from "@/lib/status";
+import { obterGoogleMapsUrl } from "@/lib/endereco";
 import type { EnderecoMapa } from "@/components/maps/MapaFiltros";
 import type { LimiteCongregacao } from "@/components/maps/types";
 
@@ -131,32 +132,28 @@ export default function TerritorioMap({ enderecos, limites }: Props) {
           </CircleMarker>
         )}
 
-        {limites.map((limite) => (
-          <Polygon
-            key={limite.id}
-            positions={limite.coordenadas}
-            pathOptions={{
-              color: limite.cor,
-              weight: 3,
-              fillColor: limite.cor,
-              fillOpacity: 0.12,
-            }}
-          >
-            <Tooltip sticky>
-              <strong>{limite.nome}</strong>
-              <br />
-              {limite.idioma}
-              {limite.numero ? ` · Nº ${limite.numero}` : ""}
-            </Tooltip>
-          </Polygon>
-        ))}
+        {limites.flatMap((limite) => {
+          const partes = Array.isArray(limite.coordenadas[0]?.[0])
+            ? limite.coordenadas as [number, number][][]
+            : [limite.coordenadas as [number, number][]];
+          return partes.map((parte, indice) => (
+            <Polygon
+              key={`${limite.id}-${indice}`}
+              positions={parte}
+              pathOptions={{ color: limite.cor, weight: 3, fillColor: limite.cor, fillOpacity: 0.12 }}
+            >
+              <Tooltip sticky>
+                <strong>{limite.nome}</strong>
+                <br />
+                {limite.idioma}
+                {limite.numero ? ` · Nº ${limite.numero}` : ""}
+              </Tooltip>
+            </Polygon>
+          ));
+        })}
 
         {pontos.map((endereco) => {
-          const mapsUrl =
-            endereco.link_google_maps ||
-            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-              `${endereco.rua}, ${endereco.numero}, ${endereco.bairro}, ${endereco.cidade}`
-            )}`;
+          const mapsUrl = obterGoogleMapsUrl(endereco);
 
           const status = STATUS_ENDERECO[normalizarStatus(endereco.status)];
 
@@ -232,10 +229,13 @@ export default function TerritorioMap({ enderecos, limites }: Props) {
                     <a
                       href={mapsUrl}
                       target="_blank"
+                      rel="noreferrer"
+                      aria-label="Abrir localização no Google Maps"
                       className="inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-[#123D2C] px-3 py-2 text-sm font-semibold !text-white no-underline shadow-sm hover:bg-[#0B2B20]"
+                      style={{ backgroundColor: "#123D2C", color: "#FFFFFF" }}
                     >
                       <Navigation className="h-4 w-4" />
-                      Maps
+                      Ir para o mapa
                     </a>
                   </div>
                 </div>
