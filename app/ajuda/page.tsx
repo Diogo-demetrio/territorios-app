@@ -81,15 +81,17 @@ export default function AjudaPage() {
 
   return (
     <main className="min-h-screen bg-[#F4F5F0] pb-28 text-[#17211C]">
-      <header className="bg-[#123D2C] px-5 pb-8 pt-10 text-white">
-        <div className="mx-auto max-w-3xl">
-          <div className="flex items-center gap-3 text-[#DCE8D5]"><CircleHelp className="h-6 w-6" /><span className="text-sm font-semibold uppercase tracking-[0.18em]">Central de ajuda</span></div>
-          <h1 className="mt-3 text-3xl font-bold">{perfil === "Publicador" ? texto.titulo : perfil === "Suporte" ? (idioma === "pt" ? "Ajuda para suporte" : "Ayuda para soporte") : "Ajuda para administrador"}</h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-[#DCE8D5]">{perfil === "Publicador" ? texto.subtitulo : perfil === "Suporte" && idioma === "es" ? "Vea lo que su perfil puede hacer y cómo realizar cada tarea." : "Veja o que seu perfil pode fazer e como realizar cada tarefa."}</p>
-          {(perfil === "Publicador" || perfil === "Suporte") && <div className="mt-5 inline-flex rounded-xl bg-white/10 p-1"><button type="button" onClick={() => setIdioma("pt")} className={`rounded-lg px-4 py-2 text-sm font-semibold ${idioma === "pt" ? "bg-white text-[#123D2C]" : "text-white"}`}>Português</button><button type="button" onClick={() => setIdioma("es")} className={`rounded-lg px-4 py-2 text-sm font-semibold ${idioma === "es" ? "bg-white text-[#123D2C]" : "text-white"}`}>Español</button></div>}
+      <header className="sticky top-0 z-20 h-10 bg-[#123D2C] px-4 text-white shadow-[0_5px_20px_rgba(11,43,32,0.16)]">
+        <div className="mx-auto flex h-full max-w-3xl items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2 text-[#DCE8D5]"><CircleHelp className="h-5 w-5 shrink-0" /><span className="truncate text-sm font-semibold">Central de ajuda</span></div>
+          {(perfil === "Publicador" || perfil === "Suporte") && <div className="inline-flex shrink-0 rounded-lg bg-white/10 p-0.5"><button type="button" onClick={() => setIdioma("pt")} className={`rounded-md px-2 py-1 text-xs font-semibold ${idioma === "pt" ? "bg-white text-[#123D2C]" : "text-white"}`}>Português</button><button type="button" onClick={() => setIdioma("es")} className={`rounded-md px-2 py-1 text-xs font-semibold ${idioma === "es" ? "bg-white text-[#123D2C]" : "text-white"}`}>Español</button></div>}
         </div>
       </header>
       <section className="mx-auto max-w-3xl space-y-4 px-5 py-6">
+        <div className="rounded-2xl bg-[#123D2C] p-4 text-white shadow-sm">
+          <h1 className="text-xl font-bold">{perfil === "Publicador" ? texto.titulo : perfil === "Suporte" ? (idioma === "pt" ? "Ajuda para suporte" : "Ayuda para soporte") : "Ajuda para administrador"}</h1>
+          <p className="mt-1 text-sm leading-6 text-[#DCE8D5]">{perfil === "Publicador" ? texto.subtitulo : perfil === "Suporte" && idioma === "es" ? "Vea lo que su perfil puede hacer y cómo realizar cada tarea." : "Veja o que seu perfil pode fazer e como realizar cada tarefa."}</p>
+        </div>
         <div className="rounded-2xl border border-[#DDE2DB] bg-[#EAF2E5] p-4 text-sm leading-6 text-[#315541]">
           <strong>{perfil === "Publicador" ? (idioma === "pt" ? "Dica importante" : "Consejo importante") : idioma === "es" && perfil === "Suporte" ? "Orientación" : "Orientação"}</strong><br />
           {perfil === "Publicador" ? texto.dica : idioma === "es" && perfil === "Suporte" ? "Los permisos están controlados por su perfil. Si una opción no aparece, no forma parte de su nivel de acceso." : "As permissões são controladas pelo seu perfil. Se uma opção não aparecer, ela não faz parte do seu nível de acesso."}

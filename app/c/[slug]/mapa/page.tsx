@@ -53,14 +53,14 @@ export default async function MapaPublicoPage({
 
   return (
     <main className="min-h-screen bg-[#F4F5F0] pb-24 text-[#17211C]">
-      <header className="sticky top-0 z-20 bg-[#123D2C] px-4 py-3 text-white">
-        <div className="mx-auto flex max-w-[820px] items-center gap-3">
-          <Link href={`/c/${slug}`} aria-label="Voltar" className="grid h-11 w-11 place-items-center rounded-full">
+      <header className="sticky top-0 z-20 h-10 bg-[#123D2C] px-4 text-white">
+        <div className="mx-auto flex h-full max-w-[820px] items-center gap-3">
+          <Link href={`/c/${slug}`} aria-label="Voltar" className="grid h-8 w-8 place-items-center rounded-full">
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="font-semibold">Mapa</h1>
-            <p className="truncate text-xs text-white/70">{unidade.nome}</p>
+            <h1 className="text-sm font-semibold leading-4">Mapa</h1>
+            <p className="truncate text-[10px] leading-3 text-white/70">{unidade.nome}</p>
           </div>
         </div>
       </header>

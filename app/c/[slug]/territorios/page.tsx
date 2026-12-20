@@ -25,14 +25,14 @@ export default async function TerritoriosPublicosPage({
 
   return (
     <main className="min-h-screen bg-[#F4F5F0] pb-28 text-[#17211C]">
-      <header className="sticky top-0 z-20 bg-[#123D2C] px-4 py-4 text-white">
-        <div className="mx-auto flex max-w-[760px] items-center gap-3">
-          <Link href={`/c/${slug}`} aria-label="Voltar" className="grid h-10 w-10 place-items-center rounded-xl">
+      <header className="sticky top-0 z-20 h-10 bg-[#123D2C] px-4 text-white">
+        <div className="mx-auto flex h-full max-w-[760px] items-center gap-3">
+          <Link href={`/c/${slug}`} aria-label="Voltar" className="grid h-8 w-8 place-items-center rounded-xl">
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="font-semibold">Territórios</h1>
-            <p className="truncate text-xs text-[#BFD0B8]">{unidade.nome}</p>
+            <h1 className="text-sm font-semibold leading-4">Territórios</h1>
+            <p className="truncate text-[10px] leading-3 text-[#BFD0B8]">{unidade.nome}</p>
           </div>
         </div>
       </header>

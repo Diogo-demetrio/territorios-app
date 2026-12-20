@@ -59,14 +59,14 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-[#F4F5F0] text-[#17211C]">
-      <header className="sticky top-0 z-20 bg-[#123D2C] px-4 py-5 text-white shadow-[0_6px_22px_rgba(11,43,32,0.16)] sm:py-6">
-        <div className="mx-auto flex max-w-[720px] items-center justify-between gap-4">
+      <header className="sticky top-0 z-20 h-10 bg-[#123D2C] px-4 text-white shadow-[0_6px_22px_rgba(11,43,32,0.16)]">
+        <div className="mx-auto flex h-full max-w-[720px] items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <h1 className="truncate text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+            <h1 className="truncate text-base font-semibold leading-5 tracking-[-0.02em]">
               Congregações
             </h1>
 
-            <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-[#DCE8D5]">
+            <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9px] font-medium leading-3 text-[#DCE8D5]">
               {APP_VERSION}
             </span>
           </div>
@@ -75,14 +75,14 @@ export default async function Home() {
             <button
               type="button"
               aria-label="Buscar congregação"
-              className="grid h-10 w-10 place-items-center rounded-xl text-[#DCE8D5] transition hover:bg-white/10 active:scale-95 active:bg-white/15"
+              className="grid h-8 w-8 place-items-center rounded-xl text-[#DCE8D5] transition hover:bg-white/10 active:scale-95 active:bg-white/15"
             >
               <Search className="h-5 w-5" />
             </button>
             <button
               type="button"
               aria-label="Atualizar congregações"
-              className="grid h-10 w-10 place-items-center rounded-xl text-[#DCE8D5] transition hover:bg-white/10 active:scale-95 active:bg-white/15"
+              className="grid h-8 w-8 place-items-center rounded-xl text-[#DCE8D5] transition hover:bg-white/10 active:scale-95 active:bg-white/15"
             >
               <RefreshCw className="h-5 w-5" />
             </button>

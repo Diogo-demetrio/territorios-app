@@ -52,12 +52,14 @@ export default async function UnidadePublicaPage({
 
   return (
     <main className="min-h-screen bg-[#F4F5F0] pb-28 text-[#17211C]">
-      <header className="sticky top-0 z-20 bg-[#123D2C] px-4 py-4 text-white shadow-[0_5px_20px_rgba(11,43,32,0.16)]">
-        <div className="mx-auto max-w-[820px]">
-          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#BFD0B8]">
+      <header className="sticky top-0 z-20 h-10 bg-[#123D2C] px-4 text-white shadow-[0_5px_20px_rgba(11,43,32,0.16)]">
+        <div className="mx-auto flex h-full max-w-[820px] items-center">
+          <div className="min-w-0">
+          <p className="text-[9px] font-medium uppercase leading-none tracking-[0.12em] text-[#BFD0B8]">
             {unidade.tipo_unidade === "grupo" ? "Grupo" : "Congregação"}
           </p>
-          <h1 className="mt-0.5 truncate text-lg font-semibold">{unidade.nome}</h1>
+          <h1 className="truncate text-sm font-semibold leading-4">{unidade.nome}</h1>
+          </div>
         </div>
       </header>
 
