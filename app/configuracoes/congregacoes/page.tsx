@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { supabase } from "@/lib/supabase";
 
 type Congregacao = {
@@ -141,8 +144,17 @@ export default function CongregacoesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 p-4 pb-24 text-[#17211C]">
-      <h1 className="text-2xl font-bold">Congregações</h1>
+    <main className="min-h-screen bg-[#F4F5F0] pb-28 text-[#17211C] [font-family:var(--font-geist-sans),Arial,sans-serif]">
+      <header className="sticky top-0 z-30 h-10 bg-[#123D2C] px-4 text-white shadow-[0_5px_20px_rgba(11,43,32,0.16)]">
+        <div className="mx-auto flex h-full max-w-3xl items-center gap-3">
+          <Link href="/configuracoes" aria-label="Voltar para configurações" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#DCE8D5] transition hover:bg-white/10">
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <h1 className="truncate text-sm font-semibold">Congregações</h1>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-3xl space-y-5 px-4 py-5">
 
       <section className="rounded-2xl border border-[#DDE2DB] bg-white p-5 shadow-sm">
         <h2 className="text-lg font-semibold">Convidar administrador</h2>
@@ -209,6 +221,8 @@ export default function CongregacoesPage() {
           </article>
         ))}
       </div>
+      </div>
+      <MobileBottomNav congregacaoId="" variant="green" activeItem="congregacoes" superAdmin />
     </main>
   );
 }

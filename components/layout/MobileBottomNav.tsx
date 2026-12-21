@@ -16,6 +16,7 @@ type Props = {
   variant?: "default" | "green";
   activeItem?: "congregacoes" | "territorios" | "mapa" | "ajuda" | "publicadores" | "configuracoes";
   publicSlug?: string;
+  superAdmin?: boolean;
 };
 
 export default function MobileBottomNav({
@@ -23,6 +24,7 @@ export default function MobileBottomNav({
   variant = "default",
   activeItem,
   publicSlug,
+  superAdmin = false,
 }: Props) {
   const pathname = usePathname();
 
@@ -92,7 +94,15 @@ export default function MobileBottomNav({
 },
   ];
 
-  const itens = publicSlug ? itensPublicos : itensAdministrativos;
+  const itensSuperAdmin = [
+    { id: "congregacoes" as const, href: "/configuracoes/congregacoes", label: "Congregações", icon: Building2 },
+    { id: "territorios" as const, href: "/configuracoes/territorios", label: "Territórios", icon: Map },
+    { id: "mapa" as const, href: "/configuracoes/limites-congregacoes", label: "Limites", icon: MapPinned },
+    { id: "ajuda" as const, href: "/ajuda", label: "Ajuda", icon: CircleHelp },
+    { id: "configuracoes" as const, href: "/configuracoes", label: "Config.", icon: Settings },
+  ];
+
+  const itens = publicSlug ? itensPublicos : superAdmin ? itensSuperAdmin : itensAdministrativos;
 
   return (
     <nav
