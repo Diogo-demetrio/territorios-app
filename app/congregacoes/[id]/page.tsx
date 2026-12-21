@@ -136,8 +136,8 @@ export default async function CongregacaoPage({
 
   return (
     <main className="min-h-screen bg-[#F4F5F0] pb-28 text-[#17211C] [font-family:var(--font-geist-sans)]">
-      <header className="sticky top-0 z-20 h-10 bg-[#123D2C] px-4 text-white shadow-[0_5px_20px_rgba(11,43,32,0.16)]">
-        <div className="mx-auto flex h-full max-w-[820px] items-center gap-3">
+      <header className="sticky top-0 z-20 min-h-14 bg-[#123D2C] px-4 py-2 text-white shadow-[0_5px_20px_rgba(11,43,32,0.16)]">
+        <div className="mx-auto flex min-h-10 max-w-[820px] items-center gap-3">
           <Link
             href="/"
             className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[#DCE8D5] transition hover:bg-white/10 active:scale-95 active:bg-white/15"
@@ -147,11 +147,11 @@ export default async function CongregacaoPage({
           </Link>
 
           <div className="min-w-0">
-            <p className="text-[9px] font-medium uppercase leading-none tracking-[0.12em] text-[#BFD0B8]">
+            <p className="text-[10px] font-medium uppercase leading-4 tracking-[0.12em] text-[#DCE8D5]">
               Congregação
             </p>
 
-            <h1 className="truncate text-sm font-semibold leading-4 tracking-[-0.01em]">
+            <h1 className="truncate text-base font-semibold leading-5 tracking-[-0.01em]">
               {congregacao.nome}
             </h1>
           </div>
