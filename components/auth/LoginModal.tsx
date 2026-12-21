@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { loginUsuario } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { supabase } from "@/lib/supabase";
 
 export default function LoginModal({
   aberto,
@@ -18,6 +19,7 @@ export default function LoginModal({
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [recuperacao, setRecuperacao] = useState("");
 
   if (!aberto) return null;
 
@@ -48,6 +50,26 @@ export default function LoginModal({
     } finally {
       setCarregando(false);
     }
+  }
+
+  async function recuperarSenha() {
+    if (!email.trim()) {
+      setRecuperacao("Informe seu e-mail para receber o link de redefinição.");
+      return;
+    }
+
+    setCarregando(true);
+    setRecuperacao("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    });
+    setCarregando(false);
+
+    setRecuperacao(
+      error
+        ? error.message
+        : "Se este e-mail estiver cadastrado, enviaremos um link para redefinir a senha. Confira também o spam."
+    );
   }
 
   function pressionarTecla(
@@ -101,6 +123,21 @@ export default function LoginModal({
           placeholder="Sua senha"
           className="mb-5 w-full rounded-xl border border-[#DDE2DB] p-3 text-sm outline-none focus:border-[#2F6B4F] focus:ring-2 focus:ring-[#DCE8D5]"
         />
+
+        {recuperacao && (
+          <p role="status" className="mb-3 rounded-xl bg-[#F3F6EF] p-3 text-sm text-[#31523D]">
+            {recuperacao}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={() => void recuperarSenha()}
+          disabled={carregando}
+          className="mb-5 text-sm font-semibold text-[#2F6B4F] underline underline-offset-2 disabled:opacity-60"
+        >
+          Esqueci minha senha
+        </button>
 
         <div className="flex gap-2">
           <button
